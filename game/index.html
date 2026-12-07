@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harbor Cup — 5-a-side Arcade Soccer</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; padding: 0; background: #0a1420; }
+  body { font-family: sans-serif; color: #cfe0f2; }
+  #wrap { width: 1280px; max-width: 100%; margin: 0 auto; }
+  canvas { display: block; background: #2c7a3d; }
+  /* Staged screenshot mode (?shot=N): the canvas alone fills the window,
+     so the capture is the game and nothing else. */
+  body.shot { overflow: hidden; }
+  body.shot #wrap { width: 1280px; max-width: none; margin: 0; }
+  body.shot h1, body.shot p, body.shot #status, body.shot #selftest { display: none; }
+  #status { padding: 8px 4px; font-size: 13px; color: #9db8d8; }
+  #selftest { padding: 0 4px 8px; font-size: 12px; color: #ffd94a; white-space: pre-wrap; }
+  h1 { font-size: 18px; margin: 12px 4px 4px; color: #ffffff; }
+  p { font-size: 13px; margin: 4px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <h1>Harbor Cup — 5-a-side Arcade Soccer</h1>
+  <p>Harbor Gulls vs Ember Foxes. Move with WASD or arrow keys, SPACE to shoot, K to pass,
+     L to tackle, SHIFT to sprint, TAB to switch player, T for tactics, P to pause, R to restart.
+     Click the pitch to pass toward the cursor; click the attacking third to shoot. First to the
+     final whistle wins.</p>
+  <canvas id="game" width="1280" height="720"></canvas>
+  <div id="status">Loading match…</div>
+  <div id="selftest"></div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

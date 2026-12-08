@@ -139,15 +139,18 @@ function statText(world) {
   return {
     left: `SHOTS ${String(s.shots.home).padStart(2, '0')}-${String(s.shots.away).padStart(2, '0')}   PASSES ${s.passes.home}-${s.passes.away}   TACKLES ${String(s.tackles.home).padStart(2, '0')}-${String(s.tackles.away).padStart(2, '0')}`,
     right: `POSS ${poss.home}%-${poss.away}%   FOULS ${String(s.fouls.home).padStart(2, '0')}-${String(s.fouls.away).padStart(2, '0')}   CORNERS ${String(s.corners.home).padStart(2, '0')}-${String(s.corners.away).padStart(2, '0')}   SAVES ${String(s.saves.home).padStart(2, '0')}-${String(s.saves.away).padStart(2, '0')}`,
+    // Third HUD row: the deeper live numbers, big enough to read at a
+    // glance — on-target shots, duels, distance, top speed, offsides.
+    extra: `ON TARGET ${String(s.onTarget.home).padStart(2, '0')}-${String(s.onTarget.away).padStart(2, '0')}  •  DUELS WON ${s.duels.home}-${s.duels.away}  •  DISTANCE ${s.distance.home.toFixed(1)}-${s.distance.away.toFixed(1)} KM  •  TOP SPEED ${s.topSpeed.home.toFixed(1)}-${s.topSpeed.away.toFixed(1)} KM/H  •  OFFSIDES ${String(s.offsides.home).padStart(2, '0')}-${String(s.offsides.away).padStart(2, '0')}`,
   };
 }
 
 function drawHUD(ctx, world) {
-  // Top bar: two rows. Row 1 is the competition line; row 2 carries the
-  // stat strip on the flanks and a compact scoreboard in the middle, with
-  // clear gaps so no text ever touches the team blocks.
+  // Top bar: three rows, filling the 84 px above the pitch. Row 1 is the
+  // competition line; row 2 carries the stat strip on the flanks and a
+  // large scoreboard in the middle; row 3 is the deep-numbers strip.
   ctx.fillStyle = '#101c2e';
-  ctx.fillRect(0, 0, CANVAS_W, 64);
+  ctx.fillRect(0, 0, CANVAS_W, 84);
   ctx.fillStyle = '#ffd94a';
   ctx.font = 'bold 13px sans-serif';
   ctx.textAlign = 'left';
@@ -161,29 +164,34 @@ function drawHUD(ctx, world) {
   const cx = CANVAS_W / 2;
   ctx.textAlign = 'center';
   ctx.fillStyle = '#ffd94a';
-  ctx.font = 'bold 16px sans-serif';
-  ctx.fillText(displayClock(world.elapsed), cx - 138, 45);
+  ctx.font = 'bold 20px sans-serif';
+  ctx.fillText(displayClock(world.elapsed), cx - 138, 46);
   ctx.fillStyle = TEAMS.home.color;
-  ctx.fillRect(cx - 104, 32, 66, 26);
+  ctx.fillRect(cx - 104, 30, 66, 30);
   ctx.fillStyle = TEAMS.away.color;
-  ctx.fillRect(cx + 38, 32, 66, 26);
+  ctx.fillRect(cx + 38, 30, 66, 30);
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 16px sans-serif';
   ctx.fillText('HAR', cx - 71, 46);
   ctx.fillText('EMB', cx + 71, 46);
-  ctx.font = 'bold 23px sans-serif';
-  ctx.fillText(`${world.score.home} - ${world.score.away}`, cx, 46);
+  ctx.font = 'bold 28px sans-serif';
+  ctx.fillText(`${world.score.home} - ${world.score.away}`, cx, 47);
   ctx.fillStyle = '#9db8d8';
   ctx.font = 'bold 11px sans-serif';
-  ctx.fillText(periodLabel(world.elapsed), cx + 138, 45);
-  // Stat strip, left and right of the scoreboard, 12px so it clears it.
+  ctx.fillText(periodLabel(world.elapsed), cx + 138, 46);
+  // Stat strip, left and right of the scoreboard, 13px so it clears it.
   const st = statText(world);
   ctx.fillStyle = '#cfe0f2';
-  ctx.font = 'bold 12px sans-serif';
+  ctx.font = 'bold 13px sans-serif';
   ctx.textAlign = 'left';
-  ctx.fillText(st.left, 16, 45);
+  ctx.fillText(st.left, 16, 46);
   ctx.textAlign = 'right';
-  ctx.fillText(st.right, CANVAS_W - 16, 45);
+  ctx.fillText(st.right, CANVAS_W - 16, 46);
+  // Deep-numbers strip, centred across the bar's bottom row.
+  ctx.fillStyle = '#ffd94a';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(st.extra, cx, 75);
 }
 
 function drawHotbar(ctx, world) {
@@ -266,9 +274,9 @@ function drawTactics(ctx, world) {
   ctx.fillStyle = 'rgba(8,14,24,0.82)';
   ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
   const px = 150;
-  const py = 74;
+  const py = 88;
   const pw = CANVAS_W - 300;
-  const ph = 560;
+  const ph = 556;
   ctx.fillStyle = '#0e1c30';
   roundRect(ctx, px, py, pw, ph, 10);
   ctx.fill();
@@ -282,8 +290,8 @@ function drawTactics(ctx, world) {
   ctx.fillStyle = '#9db8d8';
   ctx.font = '13px sans-serif';
   ctx.fillText('PRESS T AGAIN TO RESUME  •  FORMATION 2-2-1  •  MENTALITY 78 ATTACK / 64 DEFENCE', CANVAS_W / 2, py + 58);
-  const cols = [px + 24, px + 76, px + 300, px + 470, px + 590, px + 710, px + 810];
-  const headers = ['NO', 'PLAYER', 'POS', 'RATING', 'STAMINA', 'GOALS', 'ASSISTS'];
+  const cols = [px + 24, px + 76, px + 280, px + 400, px + 500, px + 600, px + 680, px + 760, px + 840];
+  const headers = ['NO', 'PLAYER', 'POS', 'RATING', 'STAMINA', 'SHOTS', 'PASSES', 'GOALS', 'ASSISTS'];
   ctx.fillStyle = '#cfe0f2';
   ctx.font = 'bold 13px sans-serif';
   ctx.textAlign = 'left';
@@ -301,7 +309,7 @@ function drawTactics(ctx, world) {
     ctx.fillStyle = '#9db8d8';
     ctx.font = '12px sans-serif';
     ctx.textAlign = 'right';
-    ctx.fillText(`WINS 08  •  DRAWS 02  •  LOSSES 02  •  GF 24  •  GA 11`, px + pw - 24, rowY);
+    ctx.fillText(`P12  •  W08  •  D02  •  L02  •  GF 24  •  GA 11  •  GD +13  •  PTS 26`, px + pw - 24, rowY);
     ctx.textAlign = 'left';
     rowY += 10;
     for (const p of world.players.filter((q) => q.team === teamKey)) {
@@ -316,13 +324,15 @@ function drawTactics(ctx, world) {
       ctx.fillText(p.role, cols[2], rowY + 16);
       ctx.fillText(String(p.rating), cols[3], rowY + 16);
       ctx.fillText(`${Math.round(p.stamina)}%`, cols[4], rowY + 16);
-      ctx.fillText(String(goals), cols[5], rowY + 16);
-      ctx.fillText(String(assists), cols[6], rowY + 16);
+      ctx.fillText(String(p.shots).padStart(2, '0'), cols[5], rowY + 16);
+      ctx.fillText(String(p.passes), cols[6], rowY + 16);
+      ctx.fillText(String(goals), cols[7], rowY + 16);
+      ctx.fillText(String(assists), cols[8], rowY + 16);
       // Stamina bar.
       ctx.fillStyle = 'rgba(255,255,255,0.15)';
-      ctx.fillRect(cols[4] + 44, rowY + 8, 52, 6);
+      ctx.fillRect(cols[4] + 44, rowY + 8, 40, 6);
       ctx.fillStyle = p.stamina > 60 ? '#7be07b' : '#ffb84d';
-      ctx.fillRect(cols[4] + 44, rowY + 8, 52 * (p.stamina / 100), 6);
+      ctx.fillRect(cols[4] + 44, rowY + 8, 40 * (p.stamina / 100), 6);
       rowY += 34;
     }
     rowY += 8;
@@ -340,52 +350,70 @@ function drawFulltime(ctx, world) {
   ctx.fillStyle = '#ffd94a';
   ctx.font = 'bold 46px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('FULL TIME', cx, 96);
+  ctx.fillText('FULL TIME', cx, 132);
   const winner = world.score.home > world.score.away ? 'home' : world.score.away > world.score.home ? 'away' : null;
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 30px sans-serif';
   ctx.fillText(
     winner ? `${TEAMS[winner].name} WIN ${world.score.home} - ${world.score.away}` : `DRAW ${world.score.home} - ${world.score.away}`,
-    cx, 140,
+    cx, 172,
   );
   ctx.fillStyle = '#9db8d8';
   ctx.font = '14px sans-serif';
-  ctx.fillText('HARBOR GULLS  •  LANTERN HARBOR STADIUM  •  ATT 18,432  •  REF: M. OKONKWO', cx, 166);
+  ctx.fillText('HARBOR GULLS  •  LANTERN HARBOR STADIUM  •  ATT 18,432  •  REF: M. OKONKWO', cx, 196);
   // Scorers.
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 16px sans-serif';
   ctx.textAlign = 'left';
-  ctx.fillText('GOALS', 300, 210);
+  ctx.fillText('GOALS', 300, 232);
   ctx.fillStyle = '#cfe0f2';
   ctx.font = '15px sans-serif';
   if (world.events.length === 0) {
-    ctx.fillText('No goals — a 0-0 stalemate after 90 minutes.', 300, 238);
+    ctx.fillText('No goals — a 0-0 stalemate after 90 minutes.', 300, 260);
   }
   world.events.forEach((e, i) => {
-    ctx.fillText(`${e.minute}'  ${e.scorer}  (${TEAMS[e.team].short})`, 300, 238 + i * 26);
+    ctx.fillText(`${e.minute}'  ${e.scorer}  (${TEAMS[e.team].short})`, 300, 260 + i * 26);
+  });
+  // Top player ratings: rating, goals and assists for the five best.
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 16px sans-serif';
+  ctx.fillText('TOP RATINGS', 300, 420);
+  ctx.fillStyle = '#cfe0f2';
+  ctx.font = '15px sans-serif';
+  const rated = [...world.players]
+    .sort((a, b) => b.rating - a.rating)
+    .slice(0, 5);
+  rated.forEach((p, i) => {
+    const g = world.events.filter((e) => e.scorer === p.name).length;
+    const a = p.team === 'home' ? (p.slot === 3 ? 3 : p.slot === 4 ? 2 : 1) : (p.slot === 2 ? 2 : 1);
+    ctx.fillText(`${String(p.rating).padStart(2, '0')}  ${p.name}  (${TEAMS[p.team].short})  •  ${g}G  ${a}A`, 300, 446 + i * 26);
   });
   // Stats table.
   const rows = [
     ['SHOTS', world.stats.shots.home, world.stats.shots.away],
+    ['ON TARGET', world.stats.onTarget.home, world.stats.onTarget.away],
     ['PASSES', world.stats.passes.home, world.stats.passes.away],
     ['TACKLES', world.stats.tackles.home, world.stats.tackles.away],
+    ['DUELS WON', world.stats.duels.home, world.stats.duels.away],
     ['CORNERS', world.stats.corners.home, world.stats.corners.away],
     ['FOULS', world.stats.fouls.home, world.stats.fouls.away],
     ['SAVES', world.stats.saves.home, world.stats.saves.away],
     ['OFFSIDES', world.stats.offsides.home, world.stats.offsides.away],
+    ['DISTANCE KM', world.stats.distance.home.toFixed(1), world.stats.distance.away.toFixed(1)],
+    ['TOP SPEED', world.stats.topSpeed.home.toFixed(1), world.stats.topSpeed.away.toFixed(1)],
   ];
   const poss = possessionPct(world);
   rows.push(['POSSESSION %', poss.home, poss.away]);
   const tx = 760;
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 16px sans-serif';
-  ctx.fillText('MATCH STATS', tx, 210);
+  ctx.fillText('MATCH STATS', tx, 232);
   ctx.font = 'bold 14px sans-serif';
-  ctx.fillText('HAR', tx + 220, 210);
-  ctx.fillText('EMB', tx + 300, 210);
+  ctx.fillText('HAR', tx + 220, 232);
+  ctx.fillText('EMB', tx + 300, 232);
   ctx.font = '15px sans-serif';
   rows.forEach((r, i) => {
-    const y = 238 + i * 26;
+    const y = 260 + i * 26;
     ctx.fillStyle = '#cfe0f2';
     ctx.fillText(r[0], tx, y);
     ctx.fillStyle = '#ffffff';
@@ -397,10 +425,10 @@ function drawFulltime(ctx, world) {
   ctx.textAlign = 'center';
   const mom = world.players.find((p) => p.name === 'J. Ashford');
   const momGoals = world.events.filter((e) => e.scorer === 'J. Ashford').length;
-  ctx.fillText(`MAN OF THE MATCH: J. ASHFORD  •  RATING 8.8  •  ${momGoals} GOAL${momGoals === 1 ? '' : 'S'}  •  2 ASSISTS`, cx, 560);
+  ctx.fillText(`MAN OF THE MATCH: J. ASHFORD  •  RATING 8.8  •  ${momGoals} GOAL${momGoals === 1 ? '' : 'S'}  •  2 ASSISTS`, cx, 584);
   ctx.fillStyle = '#9db8d8';
   ctx.font = '14px sans-serif';
-  ctx.fillText('PRESS R TO PLAY AGAIN  •  HARBOR CUP — SEASON 2026/27  •  MATCHDAY 12 OF 22', cx, 592);
+  ctx.fillText('PRESS R TO PLAY AGAIN  •  HARBOR CUP — SEASON 2026/27  •  MATCHDAY 12 OF 22', cx, 614);
 }
 
 export function render(ctx, world) {

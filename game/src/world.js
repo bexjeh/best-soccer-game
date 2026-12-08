@@ -52,6 +52,9 @@ function makePlayer(teamKey, slot) {
     shootCd: 0,
     passCd: 0,
     hasBall: false,
+    shots: 0,
+    passes: 0,
+    tackles: 0,
   };
 }
 
@@ -83,6 +86,10 @@ export function createWorld(seed) {
       fouls: { home: 0, away: 0 },
       saves: { home: 0, away: 0 },
       offsides: { home: 0, away: 0 },
+      onTarget: { home: 0, away: 0 },
+      duels: { home: 0, away: 0 },
+      distance: { home: 0, away: 0 },
+      topSpeed: { home: 0, away: 0 },
       possessionTicks: { home: 0, away: 0 },
     },
     log: [],
@@ -148,6 +155,10 @@ function shootAt(world, player, targetX, targetY, power) {
   player.shootCd = AI_SHOOT_COOLDOWN_TICKS;
   world.lastShooter = player;
   world.stats.shots[player.team] += 1;
+  player.shots += 1;
+  if (targetY >= GOAL_MOUTH.top && targetY <= GOAL_MOUTH.bottom) {
+    world.stats.onTarget[player.team] += 1;
+  }
 }
 
 function passTo(world, player, mate) {
@@ -160,6 +171,7 @@ function passTo(world, player, mate) {
   player.hasBall = false;
   player.passCd = AI_PASS_COOLDOWN_TICKS;
   world.stats.passes[player.team] += 1;
+  player.passes += 1;
   world.log.push(`${player.name} passes to ${mate.name}`);
 }
 
@@ -186,6 +198,8 @@ function tryTackle(world, defender) {
   if (dist(defender.x, defender.y, ballCarrier.x, ballCarrier.y) > TACKLE_RANGE + PLAYER_R) return;
   defender.tackleCd = TACKLE_COOLDOWN_TICKS;
   world.stats.tackles[defender.team] += 1;
+  defender.tackles += 1;
+  world.stats.duels[defender.team] += 1;
   // A clean tackle pokes the ball loose toward the defender's own half.
   const away = TEAMS[defender.team].attackX;
   world.ball.vx = -away * (4 + world.rng.next() * 3);
@@ -420,6 +434,11 @@ export function updateWorld(world, input) {
     if (p.tackleCd > 0) p.tackleCd -= 1;
     if (p.shootCd > 0) p.shootCd -= 1;
     if (p.passCd > 0) p.passCd -= 1;
+    // Live distance covered (km) and top speed (km/h) per team, from
+    // real movement: ~4.6 px/tick at full sprint reads as ~32 km/h.
+    const speed = Math.hypot(p.vx, p.vy);
+    world.stats.distance[p.team] += speed * 0.00004;
+    world.stats.topSpeed[p.team] = Math.max(world.stats.topSpeed[p.team], speed * 7);
     if (p.hasBall) p.stamina = Math.max(40, p.stamina - 0.02);
     else p.stamina = Math.min(100, p.stamina + 0.01);
   }

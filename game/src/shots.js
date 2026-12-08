@@ -14,6 +14,17 @@ export function parseQuery() {
   };
 }
 
+// Per-player match numbers for a staged shot: [shots, passes, tackles]
+// per formation slot, home then away. Totals match the team stats above.
+function setPlayerStats(world, home, away) {
+  for (const p of world.players) {
+    const row = (p.team === 'home' ? home : away)[p.slot];
+    p.shots = row[0];
+    p.passes = row[1];
+    p.tackles = row[2];
+  }
+}
+
 // Put the world into a fixed, photogenic state for a screenshot.
 export function stageShot(world, shot, rng) {
   const cx = PITCH.x + PITCH.w / 2;
@@ -31,6 +42,13 @@ export function stageShot(world, shot, rng) {
     world.stats.fouls = { home: 3, away: 5 };
     world.stats.saves = { home: 4, away: 3 };
     world.stats.possessionTicks = { home: 5400, away: 4600 };
+    world.stats.onTarget = { home: 9, away: 4 };
+    world.stats.duels = { home: 18, away: 14 };
+    world.stats.distance = { home: 7.2, away: 6.8 };
+    world.stats.topSpeed = { home: 32.4, away: 31.1 };
+    setPlayerStats(world,
+      [[0, 4, 0], [1, 28, 2], [0, 31, 3], [3, 42, 1], [10, 27, 1]],
+      [[0, 3, 0], [1, 24, 4], [0, 29, 3], [2, 38, 2], [6, 24, 2]]);
     world.events = [
       { minute: 12, team: 'home', scorer: 'J. Ashford', text: 'J. Ashford 12\'' },
       { minute: 34, team: 'away', scorer: 'A. Kessler', text: 'A. Kessler 34\'' },
@@ -74,6 +92,13 @@ export function stageShot(world, shot, rng) {
     world.stats.saves = { home: 6, away: 5 };
     world.stats.offsides = { home: 1, away: 2 };
     world.stats.possessionTicks = { home: 5600, away: 4400 };
+    world.stats.onTarget = { home: 11, away: 7 };
+    world.stats.duels = { home: 24, away: 19 };
+    world.stats.distance = { home: 9.8, away: 9.1 };
+    world.stats.topSpeed = { home: 33.1, away: 31.8 };
+    setPlayerStats(world,
+      [[0, 6, 0], [2, 38, 3], [1, 44, 4], [4, 68, 3], [11, 58, 2]],
+      [[0, 5, 0], [1, 36, 5], [1, 42, 4], [3, 58, 3], [8, 46, 3]]);
     world.events = [
       { minute: 12, team: 'home', scorer: 'J. Ashford', text: 'J. Ashford 12\'' },
       { minute: 34, team: 'away', scorer: 'A. Kessler', text: 'A. Kessler 34\'' },
